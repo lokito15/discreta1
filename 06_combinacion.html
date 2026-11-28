@@ -1,0 +1,632 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 06 | Combinación sin repetición</title>
+    <link rel="stylesheet" href="ejercicio 06.css">
+</head>
+<body>
+
+<main class="contenedor">
+
+    <header class="encabezado">
+        <div class="logo">∑</div>
+        <span class="etiqueta">UNIVERSIDAD CONTINENTAL</span>
+        <h1>Combinación sin repetición</h1>
+        <p>Matemática Discreta 1 · Ejercicio 06</p>
+    </header>
+
+    <div class="navegacion">
+        <a href="ejercicio.html" class="btn-volver">← Volver a los ejercicios</a>
+    </div>
+
+    <section class="tarjeta">
+
+        <div class="titulo-seccion">
+            <span class="icono">∑</span>
+            <div>
+                <h2>Fórmula matemática</h2>
+                <p>
+                    Seleccionamos elementos de un grupo sin repetirlos.
+                    El orden de selección no importa.
+                </p>
+            </div>
+        </div>
+
+        <div class="formula">
+            C(n, m) = n! / [m!(n − m)!]
+        </div>
+
+        <div class="nota-formula">
+            <strong>Recuerda:</strong> En una combinación, el orden
+            de los elementos no cambia el resultado.
+        </div>
+
+        <div class="separador"></div>
+
+        <h2 class="titulo-ejercicio">Ingresa los datos del ejercicio</h2>
+
+        <p class="pregunta">
+            De un grupo de 5 estudiantes, ¿de cuántas maneras se pueden
+            elegir 2 para representar al salón? El orden no importa.
+        </p>
+
+        <div class="reglas">
+            <strong>Reglas de ingreso:</strong>
+            <ul>
+                <li><strong>Total de elementos (n):</strong> debe ser un número entero mayor o igual a 0.</li>
+                <li><strong>Cantidad a elegir (m):</strong> debe ser un número entero mayor o igual a 0.</li>
+                <li><strong>No se permiten:</strong> negativos, letras ni decimales.</li>
+                <li><strong>Relación obligatoria:</strong> m nunca puede ser mayor que n (m ≤ n).</li>
+                <li><strong>Límite:</strong> los valores máximos permitidos son 1000.</li>
+            </ul>
+        </div>
+
+        <div class="campos">
+
+            <div class="campo">
+                <label for="n">Total de estudiantes (n)</label>
+                <input
+                    id="n"
+                    type="text"
+                    inputmode="text"
+                    value="5"
+                    placeholder="Ejemplo: 5"
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="m">Estudiantes que se elegirán (m)</label>
+                <input
+                    id="m"
+                    type="text"
+                    inputmode="text"
+                    value="2"
+                    placeholder="Ejemplo: 2"
+                    autocomplete="off"
+                >
+            </div>
+
+        </div>
+
+        <div id="notificacion" class="notificacion"
+             role="alert" aria-live="assertive"></div>
+
+        <div class="acciones">
+            <button id="calcular" class="comprobar" type="button">
+                Calcular resultado
+            </button>
+        </div>
+
+        <div class="resultado-panel">
+            <span>Resultado del cálculo</span>
+            <strong id="resultado">—</strong>
+            <small>Maneras posibles de realizar la selección</small>
+        </div>
+
+        <div class="separador"></div>
+
+        <h2 class="titulo-ejercicio">Comprueba tu respuesta</h2>
+
+        <label for="respuesta">Escribe el número de maneras:</label>
+
+        <input
+            id="respuesta"
+            type="text"
+            inputmode="numeric"
+            placeholder="Escribe un entero mayor o igual a 0"
+            autocomplete="off"
+        >
+
+        <div class="botones">
+            <button id="comprobar" class="comprobar" type="button">
+                Comprobar respuesta
+            </button>
+
+            <button id="ver" class="ver" type="button">
+                Ver procedimiento
+            </button>
+        </div>
+
+        <div id="mensaje" class="mensaje" aria-live="polite"></div>
+
+        <div id="procedimiento" class="procedimiento" hidden></div>
+
+    </section>
+
+    <footer class="pie">
+        <p>© 2026 Matemática Discreta 1 | Universidad Continental</p>
+    </footer>
+
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let ultimaSolucion = null;
+
+// =====================================
+// NOTIFICACIONES
+// =====================================
+
+function mostrarError(texto) {
+    const notif = $("notificacion");
+    notif.className = "notificacion error";
+    notif.textContent = "⚠️ Error: " + texto;
+}
+
+function mostrarExito(texto) {
+    const notif = $("notificacion");
+    notif.className = "notificacion exito";
+    notif.textContent = "✓ " + texto;
+}
+
+function limpiarNotificacion() {
+    const notif = $("notificacion");
+    notif.className = "notificacion";
+    notif.textContent = "";
+}
+
+// =====================================
+// LIMPIAR RESULTADOS
+// =====================================
+
+function resetearSalida() {
+    ultimaSolucion = null;
+    $("resultado").textContent = "—";
+    $("procedimiento").hidden = true;
+    $("procedimiento").innerHTML = "";
+}
+
+// =====================================
+// CALCULAR COMBINACIÓN CON BIGINT
+// =====================================
+
+function combinationBig(n, m) {
+
+    n = BigInt(n);
+    m = BigInt(m);
+
+    if (m > n) return 0n;
+
+    if (m > n - m) {
+        m = n - m;
+    }
+
+    let resultado = 1n;
+
+    for (let i = 1n; i <= m; i++) {
+        resultado = resultado * (n - m + i) / i;
+    }
+
+    return resultado;
+}
+
+// =====================================
+// VALIDAR ENTEROS NO NEGATIVOS
+// =====================================
+
+function parsearEnteroNoNegativo(texto, nombreCampo, limiteMaximo = 1000) {
+
+    const limpio = texto.trim();
+
+    if (limpio === "") {
+        throw new Error(`Debes ingresar ${nombreCampo}.`);
+    }
+
+    // Detectar letras
+    if (/[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(limpio)) {
+        throw new Error(`${nombreCampo}: no se permiten letras. Ingresa solamente números enteros.`);
+    }
+
+    // Detectar negativos
+    if (limpio.startsWith("-")) {
+        throw new Error(`${nombreCampo}: no se permiten números negativos. Ingresa un entero mayor o igual a cero.`);
+    }
+
+    // Detectar decimales y caracteres no permitidos
+    if (!/^\d+$/.test(limpio)) {
+        throw new Error(`${nombreCampo} debe ser un número entero. No se permiten decimales ni caracteres especiales.`);
+    }
+
+    const numero = Number(limpio);
+
+    if (!Number.isSafeInteger(numero)) {
+        throw new Error(`${nombreCampo} debe ser un número entero válido.`);
+    }
+
+    if (numero > limiteMaximo) {
+        throw new Error(`${nombreCampo}: el valor máximo permitido es ${limiteMaximo}.`);
+    }
+
+    return numero;
+}
+
+// =====================================
+// OBTENER Y VALIDAR DATOS
+// =====================================
+
+function obtenerDatos() {
+
+    const n = parsearEnteroNoNegativo(
+        $("n").value,
+        "El total de elementos (n)",
+        1000
+    );
+
+    const m = parsearEnteroNoNegativo(
+        $("m").value,
+        "La cantidad a elegir (m)",
+        1000
+    );
+
+    if (m > n) {
+        throw new Error(
+            "La cantidad a elegir (m) no puede ser mayor que el total (n). Debe cumplirse m ≤ n."
+        );
+    }
+
+    return { n, m };
+}
+
+// =====================================
+// RESOLVER EJERCICIO
+// =====================================
+
+function resolver() {
+
+    const { n, m } = obtenerDatos();
+
+    const resultado = combinationBig(n, m);
+
+    const pasos = [
+        `Datos: n = ${n} y m = ${m}. Se cumple n ≥ 0, m ≥ 0 y m ≤ n.`,
+        "Como el orden no importa y no se repiten elementos, utilizamos combinación sin repetición.",
+        "Aplicamos la fórmula: C(n, m) = n! / [m!(n − m)!].",
+        `Reemplazamos: C(${n}, ${m}) = ${n}! / [${m}!(${n} − ${m})!].`,
+        `Simplificamos y calculamos: C(${n}, ${m}) = ${resultado}.`,
+        `Respuesta final: existen ${resultado} maneras de realizar la selección.`
+    ];
+
+    return { n, m, resultado, pasos };
+}
+
+// =====================================
+// PROTEGER CONTENIDO HTML
+// =====================================
+
+function escaparHTML(texto) {
+
+    return String(texto).replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[caracter]));
+
+}
+
+// =====================================
+// MOSTRAR PROCEDIMIENTO
+// =====================================
+
+function renderizarProcedimiento(solucion) {
+
+    $("procedimiento").innerHTML =
+        "<h3>Solución paso a paso</h3>" +
+
+        solucion.pasos.map((paso, indice) =>
+            `<p><strong>Paso ${indice + 1}:</strong> ${escaparHTML(paso)}</p>`
+        ).join("");
+
+}
+
+// =====================================
+// CALCULAR RESULTADO
+// =====================================
+
+function calcularResultado() {
+
+    const mensaje = $("mensaje");
+
+    try {
+
+        const solucion = resolver();
+
+        ultimaSolucion = solucion;
+
+        $("resultado").textContent =
+            solucion.resultado.toString();
+
+        $("procedimiento").hidden = true;
+
+        mensaje.className = "mensaje ok";
+
+        mensaje.textContent =
+            "¡Cálculo realizado correctamente! Ahora puedes comprobar tu respuesta.";
+
+        mostrarExito(
+            `Datos válidos (n = ${solucion.n}, m = ${solucion.m}). Combinación calculada correctamente.`
+        );
+
+    } catch (error) {
+
+        resetearSalida();
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+
+    }
+
+}
+
+// =====================================
+// COMPROBAR RESPUESTA
+// =====================================
+
+function comprobarRespuesta() {
+
+    const mensaje = $("mensaje");
+
+    try {
+
+        const solucion = resolver();
+
+        ultimaSolucion = solucion;
+
+        const valor = $("respuesta").value.trim();
+
+        if (valor === "") {
+            throw new Error("Primero escribe tu respuesta.");
+        }
+
+        if (valor.startsWith("-")) {
+            throw new Error("La respuesta no puede ser negativa.");
+        }
+
+        if (/[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(valor)) {
+            throw new Error("No se permiten letras en la respuesta. Ingresa un número entero.");
+        }
+
+        if (!/^\d+$/.test(valor)) {
+            throw new Error("La respuesta debe ser un número entero mayor o igual a cero, sin decimales.");
+        }
+
+        const respuestaUsuario = BigInt(valor);
+
+        const respuestaCorrecta = solucion.resultado;
+
+        if (respuestaUsuario === respuestaCorrecta) {
+
+            mensaje.className = "mensaje ok";
+
+            mensaje.textContent =
+                `¡Excelente! Tu respuesta es correcta. Existen ${respuestaCorrecta} maneras de elegir a los estudiantes.`;
+
+            mostrarExito("Tu respuesta es correcta.");
+
+        } else {
+
+            mensaje.className = "mensaje error";
+
+            mensaje.textContent =
+                "Respuesta incorrecta. Revisa la fórmula e inténtalo nuevamente.";
+
+            mostrarError("La respuesta ingresada no es correcta.");
+
+        }
+
+    } catch (error) {
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+
+    }
+
+}
+
+// =====================================
+// VER U OCULTAR PROCEDIMIENTO
+// =====================================
+
+function verProcedimiento() {
+
+    const mensaje = $("mensaje");
+    const bloque = $("procedimiento");
+
+    try {
+
+        const solucion = resolver();
+
+        ultimaSolucion = solucion;
+
+        $("resultado").textContent =
+            solucion.resultado.toString();
+
+        $("respuesta").value = "";
+
+        const estabaVisible =
+            !bloque.hidden && bloque.innerHTML.trim() !== "";
+
+        renderizarProcedimiento(solucion);
+
+        bloque.hidden = estabaVisible;
+
+        if (!estabaVisible) {
+
+            mensaje.className = "mensaje ok";
+            mensaje.textContent = "Procedimiento generado correctamente.";
+
+            mostrarExito("Procedimiento generado correctamente.");
+
+        } else {
+
+            limpiarNotificacion();
+
+        }
+
+    } catch (error) {
+
+        resetearSalida();
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+
+    }
+
+}
+
+// =====================================
+// VALIDACIÓN EN TIEMPO REAL
+// =====================================
+
+function validarEnVivo() {
+
+    resetearSalida();
+
+    $("mensaje").textContent = "";
+    $("mensaje").className = "mensaje";
+
+    limpiarNotificacion();
+
+    const textoN = $("n").value.trim();
+    const textoM = $("m").value.trim();
+
+    let nValido = null;
+    let mValido = null;
+
+    // Validar n si tiene contenido
+    if (textoN !== "") {
+
+        try {
+
+            nValido = parsearEnteroNoNegativo(
+                textoN,
+                "El total de elementos (n)",
+                1000
+            );
+
+        } catch (error) {
+
+            mostrarError(error.message);
+            return;
+
+        }
+
+    }
+
+    // Validar m si tiene contenido
+    if (textoM !== "") {
+
+        try {
+
+            mValido = parsearEnteroNoNegativo(
+                textoM,
+                "La cantidad a elegir (m)",
+                1000
+            );
+
+        } catch (error) {
+
+            mostrarError(error.message);
+            return;
+
+        }
+
+    }
+
+    // Validar que m no sea mayor que n
+    if (
+        nValido !== null &&
+        mValido !== null &&
+        mValido > nValido
+    ) {
+
+        mostrarError(
+            "La cantidad a elegir (m) no puede ser mayor que el total (n). Debe cumplirse m ≤ n."
+        );
+
+        return;
+
+    }
+
+    if (textoN !== "" && textoM !== "") {
+        mostrarExito("Los datos ingresados son válidos.");
+    }
+
+}
+
+// =====================================
+// VALIDAR RESPUESTA EN TIEMPO REAL
+// =====================================
+
+function validarRespuestaEnVivo() {
+
+    const texto = $("respuesta").value.trim();
+
+    if (texto === "") {
+        return;
+    }
+
+    if (texto.startsWith("-")) {
+        mostrarError("La respuesta no puede ser negativa.");
+        return;
+    }
+
+    if (/[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(texto)) {
+        mostrarError("No se permiten letras en la respuesta.");
+        return;
+    }
+
+    if (!/^\d+$/.test(texto)) {
+        mostrarError("La respuesta debe ser un número entero sin decimales.");
+        return;
+    }
+
+    limpiarNotificacion();
+
+}
+
+// =====================================
+// EVENTOS
+// =====================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    $("calcular").addEventListener("click", calcularResultado);
+
+    $("comprobar").addEventListener("click", comprobarRespuesta);
+
+    $("ver").addEventListener("click", verProcedimiento);
+
+    ["n", "m"].forEach(id => {
+        $(id).addEventListener("input", validarEnVivo);
+    });
+
+    $("respuesta").addEventListener("input", validarRespuestaEnVivo);
+
+    $("respuesta").addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+            comprobarRespuesta();
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>

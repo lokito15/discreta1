@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 05 | Número factorial</title>
+
+    <link rel="stylesheet" href="ejercicio 05.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <header class="encabezado">
+        <div class="logo">∑</div>
+        <span class="etiqueta">UNIVERSIDAD CONTINENTAL</span>
+        <h1>Número factorial</h1>
+        <p>Matemática Discreta 1 · Ejercicio 05</p>
+    </header>
+
+    <nav class="navegacion">
+        <a href="ejercicio.html" class="btn-volver">
+            ← Volver a los ejercicios
+        </a>
+    </nav>
+
+    <section class="tarjeta">
+
+        <div class="titulo-seccion">
+            <span class="icono">n!</span>
+            <div>
+                <h2>Fórmula matemática</h2>
+                <p>El factorial multiplica todos los enteros positivos desde n hasta 1.</p>
+            </div>
+        </div>
+
+        <div class="formula">
+            n! = n · (n − 1) · (n − 2) · ... · 2 · 1
+        </div>
+
+        <p class="nota-formula">
+            Recuerda que el factorial de cero es:
+            <strong>0! = 1</strong>.
+        </p>
+
+        <div class="separador"></div>
+
+        <h2 class="titulo-ejercicio">Ingresa los datos del ejercicio</h2>
+
+        <div class="reglas">
+            <strong>Reglas de ingreso:</strong>
+            <ul>
+                <li><strong>Número entero (n):</strong> solamente acepta números enteros.</li>
+                <li><strong>Valores permitidos:</strong> enteros mayores o iguales a cero (0, 1, 2, 3...).</li>
+                <li><strong>No se permiten:</strong> números negativos, letras ni decimales.</li>
+                <li><strong>Caso especial:</strong> 0! = 1.</li>
+                <li><strong>Límite:</strong> el valor máximo permitido es 1000.</li>
+            </ul>
+        </div>
+
+        <div class="campos">
+            <div class="campo">
+                <label for="n">Número entero (n)</label>
+                <input
+                    id="n"
+                    type="text"
+                    inputmode="text"
+                    value="5"
+                    placeholder="Ejemplo: 0 o 5"
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+
+        <div id="notificacion" class="notificacion"
+             role="alert" aria-live="assertive"></div>
+
+        <div class="acciones">
+            <button id="calcular" class="comprobar" type="button">
+                Calcular factorial
+            </button>
+        </div>
+
+        <div class="resultado-panel">
+            <span>Resultado del cálculo</span>
+            <strong id="resultado">—</strong>
+        </div>
+
+        <div class="separador"></div>
+
+        <h2 class="titulo-ejercicio">Comprueba tu respuesta</h2>
+
+        <label for="respuesta">Escribe el resultado que obtuviste:</label>
+
+        <input
+            id="respuesta"
+            type="text"
+            inputmode="numeric"
+            placeholder="Escribe tu respuesta"
+            autocomplete="off"
+        >
+
+        <div class="botones">
+            <button id="comprobar" class="comprobar" type="button">
+                Comprobar respuesta
+            </button>
+
+            <button id="ver" class="ver" type="button">
+                Ver / ocultar procedimiento
+            </button>
+        </div>
+
+        <div id="mensaje" class="mensaje" aria-live="polite"></div>
+
+        <div id="procedimiento" class="procedimiento" hidden></div>
+
+    </section>
+
+    <footer class="pie">
+        <p>© 2026 Matemática Discreta 1 | Universidad Continental</p>
+    </footer>
+
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let ultimaSolucion = null;
+
+// =====================================
+// NOTIFICACIONES
+// =====================================
+
+function mostrarError(texto) {
+    const notif = $("notificacion");
+    notif.className = "notificacion error";
+    notif.textContent = "⚠️ Error: " + texto;
+}
+
+function mostrarExito(texto) {
+    const notif = $("notificacion");
+    notif.className = "notificacion exito";
+    notif.textContent = "✓ " + texto;
+}
+
+function limpiarNotificacion() {
+    const notif = $("notificacion");
+    notif.className = "notificacion";
+    notif.textContent = "";
+}
+
+// =====================================
+// LIMPIAR RESULTADOS
+// =====================================
+
+function resetearSalida() {
+    ultimaSolucion = null;
+    $("resultado").textContent = "—";
+    $("procedimiento").hidden = true;
+    $("procedimiento").innerHTML = "";
+}
+
+// =====================================
+// VALIDAR NÚMERO
+// =====================================
+
+function validarEnteroNoNegativo(texto, limiteMaximo = 1000) {
+
+    const limpio = texto.trim();
+
+    if (limpio === "") {
+        throw new Error("Debes ingresar un número.");
+    }
+
+    // Detectar letras
+    if (/[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(limpio)) {
+        throw new Error("No se permiten letras. Ingresa solamente números enteros.");
+    }
+
+    // Detectar negativos
+    if (limpio.startsWith("-")) {
+        throw new Error("No se permiten números negativos. Ingresa un entero mayor o igual a cero.");
+    }
+
+    // Detectar decimales y otros caracteres
+    if (!/^\d+$/.test(limpio)) {
+        throw new Error("Solo se permiten números enteros. No ingreses decimales ni caracteres especiales.");
+    }
+
+    const numero = Number(limpio);
+
+    if (!Number.isSafeInteger(numero)) {
+        throw new Error("El número ingresado no es válido.");
+    }
+
+    if (numero > limiteMaximo) {
+        throw new Error(`El número máximo permitido es ${limiteMaximo}.`);
+    }
+
+    return numero;
+}
+
+// =====================================
+// OBTENER NÚMERO
+// =====================================
+
+function obtenerNumero() {
+    return validarEnteroNoNegativo($("n").value, 1000);
+}
+
+// =====================================
+// CALCULAR FACTORIAL
+// =====================================
+
+function factorialBig(n) {
+
+    if (n === 0) {
+        return 1n;
+    }
+
+    let resultado = 1n;
+
+    for (let i = 2n; i <= BigInt(n); i++) {
+        resultado *= i;
+    }
+
+    return resultado;
+}
+
+// =====================================
+// RESOLVER EJERCICIO
+// =====================================
+
+function resolver() {
+
+    const n = obtenerNumero();
+    const resultado = factorialBig(n);
+
+    let desarrollo = "";
+
+    if (n === 0) {
+        desarrollo = "0! = 1 (por regla matemática)";
+    } else if (n <= 30) {
+        desarrollo = `${n}! = ` +
+            Array.from(
+                { length: n },
+                (_, i) => n - i
+            ).join(" · ");
+    } else {
+        desarrollo = `${n}! = ${n} · ${n - 1} · ${n - 2} · ... · 2 · 1`;
+    }
+
+    const pasos = n === 0
+        ? [
+            "Dato: n = 0.",
+            "Por regla matemática, el factorial de cero es 1.",
+            "Resultado final: 0! = 1."
+        ]
+        : [
+            `Dato: n = ${n}.`,
+            "Aplicamos la fórmula: n! = n · (n − 1) · (n − 2) · ... · 2 · 1.",
+            `Desarrollamos: ${desarrollo}.`,
+            `Resultado final: ${n}! = ${resultado}.`
+        ];
+
+    return { n, resultado, pasos };
+}
+
+// =====================================
+// MOSTRAR PROCEDIMIENTO
+// =====================================
+
+function escaparHTML(texto) {
+
+    return String(texto).replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caracter]);
+
+}
+
+function renderizarProcedimiento(solucion) {
+
+    $("procedimiento").innerHTML =
+        "<h3>Solución paso a paso</h3>" +
+
+        solucion.pasos.map((paso, indice) =>
+            `<p><strong>Paso ${indice + 1}:</strong> ${escaparHTML(paso)}</p>`
+        ).join("");
+
+}
+
+// =====================================
+// CALCULAR RESULTADO
+// =====================================
+
+function calcularResultado() {
+
+    const mensaje = $("mensaje");
+
+    try {
+
+        const solucion = resolver();
+
+        ultimaSolucion = solucion;
+
+        $("resultado").textContent =
+            solucion.resultado.toString();
+
+        $("procedimiento").hidden = true;
+
+        mensaje.className = "mensaje ok";
+        mensaje.textContent =
+            "¡Cálculo realizado correctamente! Ahora puedes comprobar tu respuesta.";
+
+        if (solucion.n === 0) {
+
+            mostrarExito("Dato válido. Por regla matemática, 0! = 1.");
+
+        } else {
+
+            mostrarExito(
+                `Dato válido. El factorial de ${solucion.n} se calculó correctamente.`
+            );
+
+        }
+
+    } catch (error) {
+
+        resetearSalida();
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+
+    }
+
+}
+
+// =====================================
+// COMPROBAR RESPUESTA
+// =====================================
+
+function comprobarRespuesta() {
+
+    const mensaje = $("mensaje");
+
+    try {
+
+        const solucion = resolver();
+
+        const valor = $("respuesta").value.trim();
+
+        if (valor === "") {
+            throw new Error("Primero escribe tu respuesta.");
+        }
+
+        if (!/^\d+$/.test(valor)) {
+
+            if (valor.startsWith("-")) {
+                throw new Error("La respuesta no puede ser negativa.");
+            }
+
+            if (/[a-zA-Z]/.test(valor)) {
+                throw new Error("No se permiten letras en la respuesta. Ingresa un número entero.");
+            }
+
+            throw new Error("La respuesta debe ser un número entero no negativo, sin decimales.");
+        }
+
+        const respuestaUsuario = BigInt(valor);
+
+        const correcto =
+            respuestaUsuario === solucion.resultado;
+
+        if (correcto) {
+
+            mensaje.className = "mensaje ok";
+
+            mensaje.textContent =
+                `¡Excelente! Tu respuesta es correcta: ${solucion.resultado}.`;
+
+            mostrarExito("Tu respuesta es correcta.");
+
+        } else {
+
+            mensaje.className = "mensaje error";
+
+            mensaje.textContent =
+                "Respuesta incorrecta. Revisa el procedimiento e inténtalo nuevamente.";
+
+            mostrarError("La respuesta ingresada no es correcta.");
+
+        }
+
+    } catch (error) {
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+
+    }
+
+}
+
+// =====================================
+// VER U OCULTAR PROCEDIMIENTO
+// =====================================
+
+function verProcedimiento() {
+
+    const mensaje = $("mensaje");
+    const bloque = $("procedimiento");
+
+    try {
+
+        const solucion = resolver();
+
+        ultimaSolucion = solucion;
+
+        $("resultado").textContent =
+            solucion.resultado.toString();
+
+        $("respuesta").value = "";
+
+        const estabaVisible =
+            !bloque.hidden && bloque.innerHTML.trim() !== "";
+
+        renderizarProcedimiento(solucion);
+
+        bloque.hidden = estabaVisible;
+
+        if (!estabaVisible) {
+
+            mensaje.className = "mensaje ok";
+            mensaje.textContent = "Procedimiento generado correctamente.";
+
+            mostrarExito("Procedimiento generado correctamente.");
+
+        } else {
+
+            limpiarNotificacion();
+
+        }
+
+    } catch (error) {
+
+        resetearSalida();
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+
+    }
+
+}
+
+// =====================================
+// VALIDACIÓN EN TIEMPO REAL
+// =====================================
+
+function validarEnVivo() {
+
+    resetearSalida();
+
+    $("mensaje").textContent = "";
+    $("mensaje").className = "mensaje";
+
+    limpiarNotificacion();
+
+    const texto = $("n").value.trim();
+
+    if (texto === "") {
+        return;
+    }
+
+    try {
+
+        validarEnteroNoNegativo(texto, 1000);
+
+        mostrarExito("Valor válido. Puedes continuar.");
+
+    } catch (error) {
+
+        mostrarError(error.message);
+
+    }
+
+}
+
+// =====================================
+// VALIDAR RESPUESTA AL ESCRIBIR
+// =====================================
+
+function validarRespuestaEnVivo() {
+
+    const texto = $("respuesta").value.trim();
+
+    if (texto === "") {
+        return;
+    }
+
+    if (texto.startsWith("-")) {
+        mostrarError("La respuesta no puede ser negativa.");
+        return;
+    }
+
+    if (/[a-zA-Z]/.test(texto)) {
+        mostrarError("No se permiten letras en la respuesta.");
+        return;
+    }
+
+    if (!/^\d+$/.test(texto)) {
+        mostrarError("La respuesta debe ser un número entero sin decimales.");
+        return;
+    }
+
+    limpiarNotificacion();
+
+}
+
+// =====================================
+// EVENTOS
+// =====================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    $("calcular").addEventListener("click", calcularResultado);
+
+    $("comprobar").addEventListener("click", comprobarRespuesta);
+
+    $("ver").addEventListener("click", verProcedimiento);
+
+    $("n").addEventListener("input", validarEnVivo);
+
+    $("respuesta").addEventListener("input", validarRespuestaEnVivo);
+
+    $("respuesta").addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+            comprobarRespuesta();
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>

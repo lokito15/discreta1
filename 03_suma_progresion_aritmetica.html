@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ejercicio 03 | Suma de Progresión Aritmética</title>
+
+    <link rel="stylesheet" href="ejercicio 03.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <header class="encabezado">
+        <div class="logo">∑</div>
+        <span class="etiqueta">UNIVERSIDAD CONTINENTAL</span>
+        <h1>Suma de Progresión Aritmética</h1>
+        <p>Matemática Discreta 1 · Ejercicio 03</p>
+    </header>
+
+    <div class="navegacion">
+        <a href="ejercicio.html" class="btn-volver">
+            <span>←</span>
+            Volver al menú de ejercicios
+        </a>
+    </div>
+
+    <section class="tarjeta">
+
+        <div class="titulo-seccion">
+            <span class="icono">∑</span>
+            <div>
+                <h2>Fórmula matemática</h2>
+                <p>Calcula la suma de los primeros n términos de una progresión aritmética.</p>
+            </div>
+        </div>
+
+        <div class="formula">
+            Sₙ = n(a₁ + aₙ) / 2
+        </div>
+
+        <div class="separador"></div>
+
+        <h2 class="titulo-ejercicio">Resuelve el ejercicio</h2>
+
+        <p class="descripcion">
+            Ingresa el primer término, la diferencia y la cantidad
+            de términos para calcular la suma de una progresión aritmética.
+        </p>
+
+        <div class="reglas">
+            <strong>Reglas de ingreso:</strong>
+            <ul>
+                <li><strong>Primer término (a₁):</strong> acepta números negativos y decimales.</li>
+                <li><strong>Diferencia (d):</strong> acepta números negativos y decimales.</li>
+                <li><strong>Cantidad de términos (n):</strong> debe ser un entero positivo mayor o igual a 1.</li>
+            </ul>
+        </div>
+
+        <div class="campos">
+
+            <div class="campo">
+                <label for="a1">Primer término (a₁)</label>
+                <input type="number" id="a1" value="2"
+                       step="any" placeholder="Ejemplo: -2.5">
+            </div>
+
+            <div class="campo">
+                <label for="d">Diferencia (d)</label>
+                <input type="number" id="d" value="1"
+                       step="any" placeholder="Ejemplo: -1.5">
+            </div>
+
+            <div class="campo">
+                <label for="n">Cantidad de términos (n)</label>
+                <input type="text" id="n" value="10"
+                       inputmode="text" autocomplete="off"
+                       placeholder="Ejemplo: 10">
+            </div>
+
+        </div>
+
+        <div id="notificacion" class="notificacion"
+             role="alert" aria-live="assertive"></div>
+
+        <div class="botones">
+
+            <button class="comprobar" type="button" onclick="calcular()">
+                Calcular resultado
+            </button>
+
+            <button class="ver" type="button" onclick="verProcedimiento()">
+                Ver procedimiento
+            </button>
+
+        </div>
+
+        <div id="resultado" class="resultado-panel" aria-live="polite">
+            <span>RESULTADO DE LA SUMA</span>
+            <strong id="valorResultado">—</strong>
+        </div>
+
+        <div class="separador"></div>
+
+        <h2 class="titulo-ejercicio">Comprueba tu respuesta</h2>
+
+        <p class="descripcion">
+            Escribe el resultado que obtuviste y verifica
+            si resolviste correctamente el ejercicio.
+        </p>
+
+        <label for="respuesta">Tu respuesta:</label>
+
+        <input type="number" id="respuesta" step="any"
+               placeholder="Escribe tu respuesta">
+
+        <button class="comprobar btn-respuesta"
+                type="button" onclick="comprobarRespuesta()">
+            Comprobar respuesta
+        </button>
+
+        <div id="mensaje" class="mensaje" aria-live="polite"></div>
+
+        <div id="procedimiento" class="procedimiento" hidden>
+            <h2>Solución paso a paso</h2>
+            <div id="pasos"></div>
+        </div>
+
+    </section>
+
+    <footer class="pie">
+        <p>© 2026 Matemática Discreta 1 | Universidad Continental</p>
+    </footer>
+
+</main>
+
+<script>
+"use strict";
+
+// VARIABLES
+
+let respuestaCorrecta = null;
+
+const a1Input = document.getElementById("a1");
+const dInput = document.getElementById("d");
+const nInput = document.getElementById("n");
+const respuestaInput = document.getElementById("respuesta");
+
+const notificacion = document.getElementById("notificacion");
+const resultadoPanel = document.getElementById("resultado");
+const valorResultado = document.getElementById("valorResultado");
+const mensaje = document.getElementById("mensaje");
+const procedimiento = document.getElementById("procedimiento");
+
+// NOTIFICACIONES
+
+function mostrarError(texto) {
+    notificacion.className = "notificacion error";
+    notificacion.textContent = "⚠️ Error: " + texto;
+}
+
+function mostrarExito(texto) {
+    notificacion.className = "notificacion exito";
+    notificacion.textContent = "✓ " + texto;
+}
+
+function limpiarNotificacion() {
+    notificacion.className = "notificacion";
+    notificacion.textContent = "";
+}
+
+// LIMPIAR SALIDAS
+
+function resetearSalida() {
+    respuestaCorrecta = null;
+    valorResultado.textContent = "—";
+    resultadoPanel.classList.remove("activo");
+    procedimiento.hidden = true;
+}
+
+// VALIDAR LOS DATOS
+
+function obtenerDatos() {
+
+    const a1Texto = a1Input.value.trim();
+    const dTexto = dInput.value.trim();
+    const nTexto = nInput.value.trim();
+
+    if (a1Texto === "" || dTexto === "" || nTexto === "") {
+        throw new Error("Debes completar todos los campos (a₁, d y n).");
+    }
+
+    const a1 = Number(a1Texto);
+    const d = Number(dTexto);
+
+    if (!Number.isFinite(a1)) {
+        throw new Error("El primer término (a₁) debe ser un número válido.");
+    }
+
+    if (!Number.isFinite(d)) {
+        throw new Error("La diferencia (d) debe ser un número válido.");
+    }
+
+    // REVISAR QUE N SOLO CONTENGA DÍGITOS
+
+    if (!/^[0-9]+$/.test(nTexto)) {
+        throw new Error(
+            "La cantidad de términos (n) no es válida. No se permiten números negativos, letras ni decimales. Ingresa un entero positivo."
+        );
+    }
+
+    const n = Number(nTexto);
+
+    if (!Number.isSafeInteger(n) || n < 1) {
+        throw new Error(
+            "La cantidad de términos (n) debe ser un entero positivo mayor o igual a 1. No se permite cero."
+        );
+    }
+
+    return { a1, d, n };
+}
+
+// FORMATEAR NÚMEROS
+
+function formato(numero) {
+    if (Object.is(numero, -0) || numero === 0) return "0";
+    return Number(numero.toPrecision(12)).toString();
+}
+
+// CALCULAR LA SUMA ARITMÉTICA
+
+function calcularValores(a1, d, n) {
+
+    const an = a1 + (n - 1) * d;
+    const suma = (n * (a1 + an)) / 2;
+
+    if (!Number.isFinite(an) || !Number.isFinite(suma)) {
+        throw new Error("El resultado es demasiado grande para calcularlo.");
+    }
+
+    return { an, suma };
+}
+
+// CALCULAR RESULTADO
+
+function calcular() {
+
+    try {
+
+        const { a1, d, n } = obtenerDatos();
+        const datos = calcularValores(a1, d, n);
+
+        respuestaCorrecta = datos.suma;
+
+        valorResultado.textContent = formato(datos.suma);
+        resultadoPanel.classList.add("activo");
+
+        procedimiento.hidden = true;
+
+        mensaje.className = "mensaje ok";
+        mensaje.textContent =
+            "¡Cálculo realizado correctamente! Ahora puedes comprobar tu respuesta.";
+
+        mostrarExito("Datos válidos. Suma calculada correctamente.");
+
+    } catch (error) {
+
+        resetearSalida();
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+    }
+}
+
+// COMPROBAR RESPUESTA
+
+function comprobarRespuesta() {
+
+    try {
+
+        const { a1, d, n } = obtenerDatos();
+        const datos = calcularValores(a1, d, n);
+
+        const valor = respuestaInput.value.trim();
+
+        if (valor === "") {
+            throw new Error("Primero escribe tu respuesta.");
+        }
+
+        const numero = Number(valor);
+
+        if (!Number.isFinite(numero)) {
+            throw new Error("Ingresa una respuesta numérica válida.");
+        }
+
+        respuestaCorrecta = datos.suma;
+
+        const tolerancia =
+            1e-9 * Math.max(1, Math.abs(respuestaCorrecta));
+
+        if (Math.abs(numero - respuestaCorrecta) <= tolerancia) {
+
+            mensaje.className = "mensaje ok";
+            mensaje.textContent =
+                "¡Excelente! Tu respuesta es correcta. El resultado es " +
+                formato(respuestaCorrecta) + ".";
+
+        } else {
+
+            mensaje.className = "mensaje error";
+            mensaje.textContent =
+                "Respuesta incorrecta. Revisa la fórmula e inténtalo nuevamente.";
+        }
+
+    } catch (error) {
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+    }
+}
+
+// PROCEDIMIENTO PASO A PASO
+
+function verProcedimiento() {
+
+    try {
+
+        const { a1, d, n } = obtenerDatos();
+        const { an, suma } = calcularValores(a1, d, n);
+
+        respuestaCorrecta = suma;
+
+        valorResultado.textContent = formato(suma);
+        resultadoPanel.classList.add("activo");
+
+        respuestaInput.value = "";
+
+        mensaje.className = "mensaje ok";
+        mensaje.textContent = "Procedimiento generado correctamente.";
+
+        const pasos = document.getElementById("pasos");
+        pasos.replaceChildren();
+
+        function agregarPaso(titulo, operacion, clase = "paso") {
+
+            const parrafo = document.createElement("p");
+            const fuerte = document.createElement("strong");
+
+            fuerte.textContent = titulo;
+            parrafo.appendChild(fuerte);
+            pasos.appendChild(parrafo);
+
+            const div = document.createElement("div");
+            div.className = clase;
+            div.textContent = operacion;
+            pasos.appendChild(div);
+        }
+
+        agregarPaso(
+            "Datos:",
+            `a₁ = ${formato(a1)}, d = ${formato(d)} y n = ${n}.`
+        );
+
+        agregarPaso(
+            "Paso 1: Calculamos el último término.",
+            "aₙ = a₁ + (n − 1) · d"
+        );
+
+        agregarPaso(
+            "Paso 2: Reemplazamos los valores.",
+            `a${n} = ${formato(a1)} + (${n} − 1) · (${formato(d)})`
+        );
+
+        agregarPaso(
+            "Paso 3: Obtenemos el último término.",
+            `a${n} = ${formato(an)}`
+        );
+
+        agregarPaso(
+            "Paso 4: Aplicamos la fórmula de la suma.",
+            "Sₙ = n(a₁ + aₙ) / 2"
+        );
+
+        agregarPaso(
+            "Paso 5: Reemplazamos los valores.",
+            `S${n} = ${n}(${formato(a1)} + ${formato(an)}) / 2`
+        );
+
+        agregarPaso(
+            "Paso 6: Resolvemos las operaciones.",
+            `S${n} = ${n} · ${formato(a1 + an)} / 2`
+        );
+
+        agregarPaso(
+            "Resultado final:",
+            `S${n} = ${formato(suma)}`,
+            "resultado-final"
+        );
+
+        procedimiento.hidden = false;
+
+        mostrarExito("Procedimiento generado con datos válidos.");
+
+    } catch (error) {
+
+        resetearSalida();
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+    }
+}
+
+// VALIDACIÓN AUTOMÁTICA AL ESCRIBIR
+
+function validarEnVivo() {
+
+    resetearSalida();
+    mensaje.textContent = "";
+    limpiarNotificacion();
+
+    const a1Texto = a1Input.value.trim();
+    const dTexto = dInput.value.trim();
+    const nTexto = nInput.value.trim();
+
+    if (a1Texto !== "" && !Number.isFinite(Number(a1Texto))) {
+        mostrarError("El primer término (a₁) debe ser un número válido.");
+        return;
+    }
+
+    if (dTexto !== "" && !Number.isFinite(Number(dTexto))) {
+        mostrarError("La diferencia (d) debe ser un número válido.");
+        return;
+    }
+
+    if (nTexto !== "") {
+
+        if (!/^[0-9]+$/.test(nTexto)) {
+            mostrarError(
+                "Error en n: no se permiten negativos, letras ni decimales. Escribe un entero positivo."
+            );
+            return;
+        }
+
+        const n = Number(nTexto);
+
+        if (!Number.isSafeInteger(n) || n < 1) {
+            mostrarError(
+                "Error en n: debes ingresar un entero positivo mayor o igual a 1."
+            );
+        }
+    }
+}
+
+// ACTIVAR VALIDACIÓN EN LOS CAMPOS
+
+[a1Input, dInput, nInput].forEach(campo => {
+    campo.addEventListener("input", validarEnVivo);
+});
+
+// COMPROBAR CON ENTER
+
+respuestaInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        comprobarRespuesta();
+    }
+
+});
+
+</script>
+
+</body>
+</html>

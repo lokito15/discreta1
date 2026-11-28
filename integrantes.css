@@ -1,0 +1,592 @@
+
+/* =========================================
+   UNIVERSIDAD CONTINENTAL
+   MATEMÁTICA DISCRETA
+   SECCIÓN DE INTEGRANTES
+========================================= */
+
+/* =========================================
+   1. CONFIGURACIÓN GENERAL
+========================================= */
+
+:root {
+    --azul-oscuro: #142c52;
+    --azul: #159bd3;
+    --azul-hover: #087eb5;
+
+    --fondo: #f4f8fc;
+    --blanco: #ffffff;
+
+    --texto: #243b60;
+    --texto-secundario: #63748b;
+
+    --sombra: 0 8px 25px rgba(20, 44, 82, 0.08);
+    --sombra-hover: 0 18px 40px rgba(20, 44, 82, 0.16);
+
+    --transicion: 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+
+    background: var(--fondo);
+    color: var(--texto);
+
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    line-height: 1.6;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+/* =========================================
+   2. BARRA DE NAVEGACIÓN
+========================================= */
+
+.navbar {
+    width: 100%;
+    min-height: 85px;
+
+    padding: 0 8%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 30px;
+
+    background: rgba(255, 255, 255, 0.97);
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    border-bottom: 1px solid rgba(20, 44, 82, 0.06);
+
+    box-shadow: 0 4px 20px rgba(20, 44, 82, 0.06);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* LOGOTIPO */
+
+.logo {
+    display: flex;
+    align-items: center;
+
+    color: var(--azul-oscuro);
+    text-decoration: none;
+
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    transition: var(--transicion);
+}
+
+.logo .subtitulo {
+    color: var(--azul);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.logo:hover {
+    opacity: 0.8;
+}
+
+/* MENÚ */
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+
+    gap: 35px;
+}
+
+.navbar nav a {
+    position: relative;
+
+    padding: 10px 0;
+
+    color: var(--texto);
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: color var(--transicion);
+}
+
+/* Subrayado animado */
+
+.navbar nav a::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    bottom: 3px;
+
+    width: 0;
+    height: 3px;
+
+    background: var(--azul);
+    border-radius: 10px;
+
+    transition: width var(--transicion);
+}
+
+.navbar nav a:hover,
+.navbar nav a.activo {
+    color: var(--azul);
+}
+
+.navbar nav a:hover::after,
+.navbar nav a.activo::after {
+    width: 100%;
+}
+
+/* =========================================
+   3. SECCIÓN DE INTEGRANTES
+========================================= */
+
+.seccion-integrantes {
+    width: 100%;
+    min-height: calc(100vh - 85px);
+
+    padding: 70px 6% 90px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(21, 155, 211, 0.08),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #f4f8fc,
+            #eaf5fc,
+            #f4f8fc
+        );
+
+    scroll-margin-top: 85px;
+}
+
+/* CONTENIDO */
+
+.integrantes-contenido {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+
+    text-align: center;
+}
+
+/* =========================================
+   4. TÍTULO Y DESCRIPCIÓN
+========================================= */
+
+.integrantes-contenido h2 {
+    margin: 10px 0 18px;
+
+    color: var(--azul-oscuro);
+
+    font-size: clamp(28px, 3.5vw, 40px);
+    font-weight: 800;
+
+    line-height: 1.3;
+    letter-spacing: -1px;
+}
+
+.integrantes-contenido h2 span {
+    color: var(--azul);
+}
+
+/* DESCRIPCIÓN */
+
+.descripcion {
+    max-width: 680px;
+
+    margin: 0 auto 45px;
+
+    color: var(--texto-secundario);
+
+    font-size: 15px;
+    font-weight: 400;
+
+    line-height: 1.9;
+}
+
+/* =========================================
+   5. TARJETAS EN FILA HORIZONTAL
+========================================= */
+
+.tarjetas-integrantes {
+    width: 100%;
+
+    display: grid;
+
+    /* Tres columnas del mismo tamaño */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 30px;
+
+    align-items: stretch;
+}
+
+/* =========================================
+   6. DISEÑO DE CADA TARJETA
+========================================= */
+
+.tarjeta {
+    position: relative;
+
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--blanco);
+
+    border: 1px solid rgba(20, 44, 82, 0.06);
+    border-radius: 18px;
+
+    overflow: hidden;
+
+    box-shadow: var(--sombra);
+
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
+}
+
+/* Línea decorativa superior */
+
+.tarjeta::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 4px;
+
+    background: linear-gradient(
+        90deg,
+        var(--azul),
+        #61c9f0
+    );
+
+    transform: scaleX(0);
+    transform-origin: left;
+
+    transition: transform 0.35s ease;
+
+    z-index: 2;
+}
+
+/* Efecto al pasar el cursor */
+
+.tarjeta:hover {
+    transform: translateY(-8px);
+
+    border-color: rgba(21, 155, 211, 0.2);
+
+    box-shadow: var(--sombra-hover);
+}
+
+.tarjeta:hover::before {
+    transform: scaleX(1);
+}
+
+/* =========================================
+   7. FOTOGRAFÍAS
+========================================= */
+
+.foto-integrante {
+    position: relative;
+
+    width: 100%;
+
+    /* Las tres fotografías tienen la misma altura */
+    height: 300px;
+
+    overflow: hidden;
+
+    background: #e8f3fb;
+}
+
+.foto-integrante img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    /* Mantiene la proporción sin deformar la foto */
+    object-fit: cover;
+    object-position: center;
+
+    transition: transform 0.5s ease;
+}
+
+/* Zoom suave */
+
+.tarjeta:hover .foto-integrante img {
+    transform: scale(1.06);
+}
+
+/* =========================================
+   8. NOMBRES DE LOS INTEGRANTES
+========================================= */
+
+.datos-integrante {
+    flex: 1;
+
+    min-height: 145px;
+
+    padding: 25px 18px 28px;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+/* NÚMERO */
+
+.numero {
+    display: inline-block;
+
+    padding: 6px 15px;
+    margin-bottom: 15px;
+
+    color: var(--azul);
+    background: #e8f5fc;
+
+    border-radius: 50px;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+/* NOMBRE */
+
+.datos-integrante h3 {
+    width: 100%;
+
+    color: var(--azul-oscuro);
+
+    font-size: 15px;
+    font-weight: 700;
+
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+
+    transition: color var(--transicion);
+}
+
+.tarjeta:hover .datos-integrante h3 {
+    color: var(--azul);
+}
+
+/* =========================================
+   9. TABLETS
+========================================= */
+
+@media (max-width: 950px) {
+
+    .navbar {
+        padding: 0 5%;
+    }
+
+    .navbar nav {
+        gap: 22px;
+    }
+
+    .seccion-integrantes {
+        padding: 60px 5% 75px;
+    }
+
+    .tarjetas-integrantes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 25px;
+    }
+
+    .foto-integrante {
+        height: 280px;
+    }
+
+    .datos-integrante {
+        min-height: 135px;
+    }
+
+    .datos-integrante h3 {
+        font-size: 14px;
+    }
+}
+
+/* =========================================
+   10. CELULARES
+========================================= */
+
+@media (max-width: 600px) {
+
+    html {
+        scroll-padding-top: 125px;
+    }
+
+    .navbar {
+        min-height: auto;
+
+        padding: 18px 5%;
+
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .logo {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .logo .subtitulo {
+        font-size: 14px;
+    }
+
+    .navbar nav {
+        width: 100%;
+
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+
+        gap: 8px 20px;
+    }
+
+    .navbar nav a {
+        font-size: 13px;
+    }
+
+    .seccion-integrantes {
+        min-height: auto;
+
+        padding: 50px 5% 65px;
+
+        scroll-margin-top: 125px;
+    }
+
+    .integrantes-contenido h2 {
+        font-size: 27px;
+        letter-spacing: -0.5px;
+    }
+
+    .descripcion {
+        font-size: 14px;
+        line-height: 1.8;
+
+        margin-bottom: 35px;
+    }
+
+    /* Una tarjeta por fila en celulares */
+
+    .tarjetas-integrantes {
+        grid-template-columns: 1fr;
+
+        max-width: 380px;
+
+        margin: 0 auto;
+
+        gap: 25px;
+    }
+
+    .foto-integrante {
+        height: 300px;
+    }
+
+    .datos-integrante {
+        min-height: 130px;
+
+        padding: 22px 18px 25px;
+    }
+
+    .datos-integrante h3 {
+        font-size: 15px;
+    }
+}
+
+/* =========================================
+   11. CELULARES PEQUEÑOS
+========================================= */
+
+@media (max-width: 380px) {
+
+    .navbar {
+        padding: 15px 4%;
+    }
+
+    .navbar nav {
+        gap: 8px 14px;
+    }
+
+    .navbar nav a {
+        font-size: 12px;
+    }
+
+    .integrantes-contenido h2 {
+        font-size: 23px;
+    }
+
+    .foto-integrante {
+        height: 250px;
+    }
+
+    .datos-integrante h3 {
+        font-size: 14px;
+    }
+}
+
+/* =========================================
+   12. ACCESIBILIDAD
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

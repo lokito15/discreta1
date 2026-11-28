@@ -1,0 +1,765 @@
+
+/* =========================================
+   UNIVERSIDAD CONTINENTAL
+   MATEMÁTICA DISCRETA
+   Página principal
+========================================= */
+
+/* =========================================
+   1. VARIABLES Y CONFIGURACIÓN GENERAL
+========================================= */
+
+:root {
+    --azul-oscuro: #142c52;
+    --azul: #159bd3;
+    --azul-hover: #087eb5;
+
+    --fondo: #f4f8fc;
+    --blanco: #ffffff;
+
+    --texto: #243b60;
+    --texto-secundario: #63748b;
+
+    --sombra: 0 10px 35px rgba(20, 44, 82, 0.10);
+    --sombra-fuerte: 0 20px 55px rgba(20, 44, 82, 0.18);
+
+    --transicion: 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 85px;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+
+    background: var(--fondo);
+    color: var(--texto);
+
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    line-height: 1.6;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   2. BARRA DE NAVEGACIÓN
+========================================= */
+
+.navbar {
+    width: 100%;
+    min-height: 85px;
+
+    padding: 0 8%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 30px;
+
+    background: rgba(255, 255, 255, 0.97);
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    border-bottom: 1px solid rgba(20, 44, 82, 0.06);
+
+    box-shadow: 0 4px 20px rgba(20, 44, 82, 0.06);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* LOGOTIPO */
+
+.logo {
+    display: flex;
+    align-items: center;
+
+    color: var(--azul-oscuro);
+    text-decoration: none;
+
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    transition: var(--transicion);
+}
+
+.logo:hover {
+    color: var(--azul);
+    transform: translateY(-2px);
+}
+
+.logo .subtitulo {
+    color: var(--azul);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* MENÚ DE NAVEGACIÓN */
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+
+    gap: 35px;
+}
+
+.navbar nav a {
+    position: relative;
+
+    padding: 10px 0;
+
+    color: var(--texto);
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: color var(--transicion);
+}
+
+/* Efecto de subrayado */
+
+.navbar nav a::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    bottom: 3px;
+
+    width: 0;
+    height: 3px;
+
+    background: var(--azul);
+    border-radius: 10px;
+
+    transition: width var(--transicion);
+}
+
+.navbar nav a:hover {
+    color: var(--azul);
+}
+
+.navbar nav a:hover::after {
+    width: 100%;
+}
+
+/* =========================================
+   3. SECCIÓN PRINCIPAL HERO
+========================================= */
+
+.hero {
+    position: relative;
+
+    width: 100%;
+    min-height: calc(100vh - 85px);
+
+    padding: 70px 8%;
+
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+
+    align-items: center;
+
+    gap: 60px;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 85% 15%,
+            rgba(21, 155, 211, 0.12),
+            transparent 30%
+        ),
+        linear-gradient(
+            135deg,
+            #f4f8fc 0%,
+            #eaf5fc 50%,
+            #f4f8fc 100%
+        );
+}
+
+/* Decoración de fondo */
+
+.hero::before {
+    content: "";
+
+    position: absolute;
+
+    width: 400px;
+    height: 400px;
+
+    left: -200px;
+    bottom: -220px;
+
+    border: 1px solid rgba(21, 155, 211, 0.12);
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+.hero::after {
+    content: "";
+
+    position: absolute;
+
+    width: 250px;
+    height: 250px;
+
+    right: -120px;
+    top: 100px;
+
+    border: 1px solid rgba(21, 155, 211, 0.10);
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+/* =========================================
+   4. TEXTO PRINCIPAL
+========================================= */
+
+.hero-texto {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 600px;
+
+    animation: aparecerTexto 0.8s ease both;
+}
+
+/* TÍTULO */
+
+.hero-texto h1 {
+    color: var(--azul-oscuro);
+
+    font-size: clamp(42px, 5vw, 68px);
+    font-weight: 800;
+
+    line-height: 1.12;
+    letter-spacing: -2px;
+
+    margin-bottom: 25px;
+}
+
+/* Segunda línea del título */
+
+.hero-texto h1 span {
+    display: block;
+
+    color: var(--azul);
+
+    margin-top: 5px;
+}
+
+/* DESCRIPCIÓN */
+
+.hero-texto p {
+    max-width: 520px;
+
+    color: var(--texto-secundario);
+
+    font-size: 16px;
+    font-weight: 400;
+
+    line-height: 1.9;
+
+    margin-bottom: 25px;
+}
+
+/* =========================================
+   5. IMAGEN PRINCIPAL
+========================================= */
+
+.hero-imagen {
+    position: relative;
+
+    width: 100%;
+    max-width: 650px;
+
+    justify-self: end;
+
+    isolation: isolate;
+
+    animation: aparecerImagen 1s ease both;
+}
+
+/* Marco decorativo */
+
+.hero-imagen::before {
+    content: "";
+
+    position: absolute;
+    inset: -15px;
+
+    border: 2px solid rgba(21, 155, 211, 0.20);
+    border-radius: 25px;
+
+    transform: rotate(2deg);
+
+    z-index: -1;
+
+    transition: transform 0.5s ease;
+}
+
+/* Fondo decorativo */
+
+.hero-imagen::after {
+    content: "";
+
+    position: absolute;
+
+    width: 130px;
+    height: 130px;
+
+    right: -25px;
+    bottom: -25px;
+
+    background: rgba(21, 155, 211, 0.12);
+    border-radius: 25px;
+
+    z-index: -2;
+}
+
+.hero-imagen:hover::before {
+    transform: rotate(0deg);
+}
+
+/* IMAGEN */
+
+.hero-imagen img {
+    width: 100%;
+
+    height: clamp(320px, 40vw, 490px);
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: 18px;
+
+    box-shadow: var(--sombra-fuerte);
+
+    transition:
+        transform 0.5s ease,
+        box-shadow 0.5s ease;
+}
+
+.hero-imagen:hover img {
+    transform: scale(1.015);
+
+    box-shadow: 0 25px 65px rgba(20, 44, 82, 0.22);
+}
+
+/* =========================================
+   6. SÍMBOLOS MATEMÁTICOS DECORATIVOS
+========================================= */
+
+.figura {
+    position: absolute;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--azul);
+    background: rgba(255, 255, 255, 0.95);
+
+    border: 1px solid rgba(21, 155, 211, 0.15);
+    border-radius: 18px;
+
+    box-shadow: var(--sombra);
+
+    font-weight: 700;
+
+    z-index: 3;
+
+    user-select: none;
+
+    animation: flotar 4s ease-in-out infinite;
+}
+
+/* Símbolo de sumatoria */
+
+.figura-uno {
+    width: 75px;
+    height: 75px;
+
+    top: -30px;
+    left: -30px;
+
+    font-size: 42px;
+
+    animation-delay: 0s;
+}
+
+/* Símbolo pi */
+
+.figura-dos {
+    width: 65px;
+    height: 65px;
+
+    right: -25px;
+    top: 35%;
+
+    font-size: 34px;
+
+    animation-delay: 1s;
+}
+
+/* Símbolo infinito */
+
+.figura-tres {
+    width: 85px;
+    height: 85px;
+
+    left: 12%;
+    bottom: -35px;
+
+    font-size: 42px;
+
+    animation-delay: 2s;
+}
+
+/* =========================================
+   7. ANIMACIONES
+========================================= */
+
+@keyframes flotar {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes aparecerTexto {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes aparecerImagen {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* =========================================
+   8. TABLETS
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .navbar {
+        padding: 0 5%;
+    }
+
+    .navbar nav {
+        gap: 22px;
+    }
+
+    .hero {
+        padding: 65px 5%;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 35px;
+    }
+
+    .hero-texto h1 {
+        font-size: clamp(36px, 5vw, 52px);
+    }
+
+    .hero-texto p {
+        font-size: 15px;
+    }
+
+    .hero-imagen img {
+        height: 380px;
+    }
+
+    .figura-uno {
+        width: 60px;
+        height: 60px;
+
+        font-size: 34px;
+    }
+
+    .figura-dos {
+        width: 55px;
+        height: 55px;
+
+        font-size: 28px;
+    }
+
+    .figura-tres {
+        width: 70px;
+        height: 70px;
+
+        font-size: 35px;
+    }
+}
+
+/* =========================================
+   9. CELULARES
+========================================= */
+
+@media (max-width: 700px) {
+
+    html {
+        scroll-padding-top: 120px;
+    }
+
+    /* NAVBAR */
+
+    .navbar {
+        min-height: auto;
+
+        padding: 18px 5%;
+
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .logo {
+        text-align: center;
+        justify-content: center;
+    }
+
+    .logo .subtitulo {
+        font-size: 14px;
+    }
+
+    .navbar nav {
+        width: 100%;
+
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+
+        gap: 8px 22px;
+    }
+
+    .navbar nav a {
+        font-size: 13px;
+    }
+
+    /* HERO */
+
+    .hero {
+        min-height: auto;
+
+        padding: 55px 6% 70px;
+
+        grid-template-columns: 1fr;
+
+        gap: 45px;
+
+        text-align: center;
+    }
+
+    .hero-texto {
+        max-width: 550px;
+
+        margin: 0 auto;
+    }
+
+    .hero-texto h1 {
+        font-size: clamp(36px, 9vw, 52px);
+
+        line-height: 1.2;
+        letter-spacing: -1px;
+
+        margin-bottom: 20px;
+    }
+
+    .hero-texto p {
+        max-width: 480px;
+
+        margin: 0 auto;
+
+        font-size: 14px;
+        line-height: 1.9;
+    }
+
+    /* IMAGEN */
+
+    .hero-imagen {
+        width: 100%;
+        max-width: 520px;
+
+        margin: 0 auto;
+        justify-self: center;
+    }
+
+    .hero-imagen img {
+        height: auto;
+        aspect-ratio: 4 / 3;
+
+        border-radius: 15px;
+    }
+
+    .hero-imagen::before {
+        inset: -8px;
+
+        border-radius: 20px;
+    }
+
+    .hero-imagen::after {
+        width: 90px;
+        height: 90px;
+
+        right: -12px;
+        bottom: -12px;
+
+        border-radius: 18px;
+    }
+
+    /* SÍMBOLOS */
+
+    .figura-uno {
+        width: 55px;
+        height: 55px;
+
+        top: -20px;
+        left: -15px;
+
+        font-size: 30px;
+        border-radius: 14px;
+    }
+
+    .figura-dos {
+        width: 50px;
+        height: 50px;
+
+        right: -15px;
+        top: 35%;
+
+        font-size: 26px;
+        border-radius: 14px;
+    }
+
+    .figura-tres {
+        width: 60px;
+        height: 60px;
+
+        left: 10%;
+        bottom: -25px;
+
+        font-size: 30px;
+        border-radius: 14px;
+    }
+}
+
+/* =========================================
+   10. CELULARES PEQUEÑOS
+========================================= */
+
+@media (max-width: 380px) {
+
+    .navbar {
+        padding: 15px 4%;
+    }
+
+    .logo .subtitulo {
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .navbar nav {
+        gap: 8px 15px;
+    }
+
+    .navbar nav a {
+        font-size: 12px;
+    }
+
+    .hero {
+        padding: 45px 5% 60px;
+
+        gap: 35px;
+    }
+
+    .hero-texto h1 {
+        font-size: 34px;
+    }
+
+    .hero-texto p {
+        font-size: 13px;
+    }
+
+    .figura-uno {
+        width: 45px;
+        height: 45px;
+
+        font-size: 25px;
+    }
+
+    .figura-dos {
+        width: 42px;
+        height: 42px;
+
+        font-size: 23px;
+    }
+
+    .figura-tres {
+        width: 50px;
+        height: 50px;
+
+        font-size: 26px;
+    }
+}
+
+/* =========================================
+   11. ACCESIBILIDAD
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

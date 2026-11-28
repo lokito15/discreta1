@@ -1,0 +1,532 @@
+
+/* =====================================
+   CONFIGURACIÓN GENERAL
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+
+    background-color: #eaf2fc;
+
+    /* Imagen de fondo */
+    background-image: url("./imagen/matematicadiscreta1.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: #263449;
+    min-height: 100vh;
+    padding: 35px 15px;
+}
+
+/* =====================================
+   CONTENEDOR PRINCIPAL
+===================================== */
+
+.contenedor {
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
+}
+
+/* =====================================
+   ENCABEZADO
+===================================== */
+
+.encabezado {
+    background: linear-gradient(135deg, #142b50, #1e559e, #2878c8);
+    color: white;
+    text-align: center;
+    padding: 40px 25px;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 10px 30px rgba(20, 50, 100, 0.18);
+}
+
+.logo {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 39px;
+    font-weight: 800;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+}
+
+.etiqueta {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    color: #d2e5ff;
+    margin-bottom: 12px;
+}
+
+.encabezado h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.encabezado p {
+    font-size: 14px;
+    color: #dceaff;
+}
+
+/* =====================================
+   NAVEGACIÓN
+===================================== */
+
+.navegacion {
+    background: white;
+    padding: 20px 35px 0;
+}
+
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: #edf4ff;
+    border: 1px solid #d5e4fc;
+    color: #24559b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.btn-volver:hover {
+    background: #dceaff;
+    transform: translateX(-4px);
+}
+
+/* =====================================
+   TARJETA PRINCIPAL
+===================================== */
+
+.tarjeta {
+    background: white;
+    padding: 30px 35px 38px;
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 12px 35px rgba(30, 55, 100, 0.10);
+}
+
+/* =====================================
+   TÍTULO DE LA FÓRMULA
+===================================== */
+
+.titulo-seccion {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 15px 0 22px;
+}
+
+.icono {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #e8f1ff;
+    color: #2262b8;
+    border-radius: 15px;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.titulo-seccion h2 {
+    color: #1b3e70;
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.titulo-seccion p {
+    color: #7b879a;
+    font-size: 12px;
+}
+
+/* =====================================
+   FÓRMULA MATEMÁTICA
+===================================== */
+
+.formula {
+    background: linear-gradient(135deg, #edf4ff, #e0ecff);
+    border: 1px solid #cbdcff;
+    padding: 25px 15px;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 29px;
+    font-weight: 800;
+    color: #174d9b;
+    letter-spacing: 1px;
+    margin-bottom: 28px;
+}
+
+/* =====================================
+   SEPARADORES
+===================================== */
+
+.separador {
+    height: 1px;
+    background: #e8edf5;
+    margin: 28px 0;
+}
+
+/* =====================================
+   TÍTULOS Y DESCRIPCIONES
+===================================== */
+
+.titulo-ejercicio {
+    font-size: 21px;
+    color: #1c3f73;
+    border-left: 4px solid #347de0;
+    padding-left: 12px;
+    margin: 20px 0 14px;
+}
+
+.descripcion {
+    color: #758196;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 22px;
+}
+
+/* =====================================
+   CAMPOS DE ENTRADA
+===================================== */
+
+.campos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.campo:last-child {
+    grid-column: 1 / -1;
+}
+
+.campo label,
+.tarjeta > label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #354967;
+    margin-bottom: 9px;
+}
+
+input {
+    width: 100%;
+    padding: 14px 15px;
+    background: #f8faff;
+    border: 1.5px solid #dce5f2;
+    border-radius: 10px;
+    outline: none;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    color: #26364d;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #3478df;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(52, 120, 223, 0.11);
+}
+
+/* =====================================
+   BOTONES
+===================================== */
+
+.botones {
+    display: flex;
+    gap: 14px;
+    margin-top: 25px;
+}
+
+button {
+    font-family: 'Poppins', sans-serif;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.comprobar {
+    background: linear-gradient(135deg, #2868c2, #17488e);
+    color: white;
+    flex: 1;
+    box-shadow: 0 5px 13px rgba(35, 91, 173, 0.17);
+}
+
+.comprobar:hover {
+    background: linear-gradient(135deg, #1c55a6, #123b77);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 17px rgba(35, 91, 173, 0.25);
+}
+
+.ver {
+    flex: 1;
+    background: #eaf2ff;
+    color: #2055a0;
+    border: 1px solid #cbdcf7;
+}
+
+.ver:hover {
+    background: #dceaff;
+    transform: translateY(-3px);
+}
+
+.btn-respuesta {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+}
+
+/* =====================================
+   PANEL DEL RESULTADO
+===================================== */
+
+.resultado-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 25px;
+    padding: 22px;
+    background: #f2f5fa;
+    border: 1px dashed #cbd5e4;
+    border-radius: 13px;
+    transition: 0.3s;
+}
+
+.resultado-panel span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #8793a6;
+}
+
+.resultado-panel strong {
+    font-size: 32px;
+    color: #9aa8bc;
+}
+
+.resultado-panel.activo {
+    background: linear-gradient(135deg, #eaf3ff, #dceaff);
+    border: 1px solid #bad2f7;
+}
+
+.resultado-panel.activo strong {
+    color: #1552a4;
+}
+
+/* =====================================
+   MENSAJES
+===================================== */
+
+.mensaje {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.mensaje:empty {
+    display: none;
+}
+
+.mensaje.ok {
+    background: #e9f8ef;
+    border: 1px solid #bce9cb;
+    color: #168047;
+}
+
+.mensaje.error {
+    background: #fff0f0;
+    border: 1px solid #f2c5c8;
+    color: #c52c37;
+}
+
+/* =====================================
+   PROCEDIMIENTO PASO A PASO
+===================================== */
+
+.procedimiento {
+    display: none;
+    margin-top: 28px;
+    padding: 25px;
+    background: #f8faff;
+    border: 1px solid #dce7f8;
+    border-radius: 15px;
+    animation: aparecer 0.4s ease;
+}
+
+.procedimiento h2 {
+    color: #1b457e;
+    font-size: 20px;
+    margin-bottom: 22px;
+}
+
+.procedimiento p {
+    color: #4e5e75;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 18px 0 12px;
+}
+
+.procedimiento p strong {
+    color: #1c4f92;
+}
+
+.paso {
+    background: white;
+    border: 1px solid #dbe6f6;
+    border-left: 4px solid #3478df;
+    padding: 17px 12px;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: #24569c;
+    margin-bottom: 18px;
+}
+
+.resultado-final {
+    background: linear-gradient(135deg, #17468e, #3478df);
+    color: white;
+    padding: 21px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 27px;
+    font-weight: 800;
+    margin-top: 22px;
+    box-shadow: 0 6px 15px rgba(35, 91, 173, 0.2);
+}
+
+/* =====================================
+   ANIMACIONES
+===================================== */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =====================================
+   PIE DE PÁGINA
+===================================== */
+
+.pie {
+    text-align: center;
+    padding: 25px 15px;
+    color: #7c8ba1;
+    font-size: 12px;
+}
+
+/* =====================================
+   DISEÑO RESPONSIVE
+===================================== */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 15px 10px;
+    }
+
+    .encabezado {
+        padding: 30px 15px;
+    }
+
+    .encabezado h1 {
+        font-size: 25px;
+    }
+
+    .etiqueta {
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .navegacion {
+        padding: 18px 17px 0;
+    }
+
+    .tarjeta {
+        padding: 22px 17px 28px;
+    }
+
+    .titulo-seccion h2 {
+        font-size: 17px;
+    }
+
+    .titulo-seccion p {
+        font-size: 11px;
+    }
+
+    .formula {
+        font-size: 23px;
+        padding: 20px 10px;
+    }
+
+    .campos {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .campo:last-child {
+        grid-column: auto;
+    }
+
+    .botones {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .botones button {
+        width: 100%;
+    }
+
+    .titulo-ejercicio {
+        font-size: 19px;
+    }
+
+    .procedimiento {
+        padding: 17px;
+    }
+
+    .paso {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .resultado-final {
+        font-size: 23px;
+    }
+}

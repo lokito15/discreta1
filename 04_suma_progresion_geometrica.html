@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 04 | Suma de Progresión Geométrica</title>
+
+    <link rel="stylesheet" href="ejercicio 04.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <header class="encabezado">
+        <div class="logo">∑</div>
+        <span class="etiqueta">UNIVERSIDAD CONTINENTAL</span>
+        <h1>Suma de n términos de una progresión geométrica</h1>
+        <p>Matemática Discreta 1 · Ejercicio 04</p>
+    </header>
+
+    <nav class="navegacion">
+        <a href="ejercicio.html" class="btn-volver">
+            ← Volver a los ejercicios
+        </a>
+    </nav>
+
+    <section class="tarjeta">
+
+        <div class="titulo-seccion">
+            <span class="icono">∑</span>
+            <div>
+                <h2>Fórmula matemática</h2>
+                <p>Calculamos la suma de los primeros n términos.</p>
+            </div>
+        </div>
+
+        <div class="formula">
+            Sₙ = a₁(rⁿ − 1) / (r − 1), si r ≠ 1
+        </div>
+
+        <p class="nota-formula">
+            Si la razón es r = 1, utilizamos la fórmula especial:
+            <strong>Sₙ = a₁ · n</strong>.
+        </p>
+
+        <div class="separador"></div>
+
+        <h2 class="titulo-ejercicio">Ingresa los datos del ejercicio</h2>
+
+        <div class="reglas">
+            <strong>Reglas de ingreso:</strong>
+            <ul>
+                <li><strong>Primer término (a₁):</strong> acepta números negativos y decimales.</li>
+                <li><strong>Razón (r):</strong> acepta números negativos y decimales, incluido r = 0 y r = 1.</li>
+                <li><strong>Cantidad de términos (n):</strong> solamente acepta enteros positivos mayores o iguales a 1.</li>
+                <li><strong>Si r = 1:</strong> se aplica Sₙ = a₁ · n.</li>
+            </ul>
+        </div>
+
+        <div class="campos">
+
+            <div class="campo">
+                <label for="a1">Primer término (a₁)</label>
+                <input
+                    type="number"
+                    id="a1"
+                    step="any"
+                    value="5"
+                    placeholder="Ejemplo: -2.5"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="r">Razón (r)</label>
+                <input
+                    type="number"
+                    id="r"
+                    step="any"
+                    value="2"
+                    placeholder="Ejemplo: -1.5"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="n">Cantidad de términos (n)</label>
+                <input
+                    type="text"
+                    id="n"
+                    inputmode="text"
+                    autocomplete="off"
+                    value="4"
+                    placeholder="Ejemplo: 4"
+                >
+            </div>
+
+        </div>
+
+        <div id="notificacion" class="notificacion"
+             role="alert" aria-live="assertive"></div>
+
+        <div class="acciones">
+            <button id="calcular" class="comprobar" type="button">
+                Calcular resultado
+            </button>
+        </div>
+
+        <div class="resultado-panel">
+            <span>Resultado de la suma</span>
+            <strong id="resultado">—</strong>
+        </div>
+
+        <div class="separador"></div>
+
+        <h2 class="titulo-ejercicio">Comprueba tu respuesta</h2>
+
+        <label for="respuesta">Escribe el resultado que obtuviste:</label>
+
+        <input
+            id="respuesta"
+            type="number"
+            step="any"
+            placeholder="Escribe tu respuesta"
+        >
+
+        <div class="botones">
+            <button id="comprobar" class="comprobar" type="button">
+                Comprobar respuesta
+            </button>
+
+            <button id="ver" class="ver" type="button">
+                Ver / ocultar procedimiento
+            </button>
+        </div>
+
+        <div id="mensaje" class="mensaje" aria-live="polite"></div>
+
+        <div id="procedimiento" class="procedimiento" hidden></div>
+
+    </section>
+
+    <footer class="pie">
+        <p>© 2026 Matemática Discreta 1 | Universidad Continental</p>
+    </footer>
+
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let ultimaSolucion = null;
+
+// NOTIFICACIONES
+
+function mostrarError(texto) {
+    const notif = $("notificacion");
+    notif.className = "notificacion error";
+    notif.textContent = "⚠️ Error: " + texto;
+}
+
+function mostrarExito(texto) {
+    const notif = $("notificacion");
+    notif.className = "notificacion exito";
+    notif.textContent = "✓ " + texto;
+}
+
+function limpiarNotificacion() {
+    const notif = $("notificacion");
+    notif.className = "notificacion";
+    notif.textContent = "";
+}
+
+// LIMPIAR RESULTADOS
+
+function resetearSalida() {
+    ultimaSolucion = null;
+    $("resultado").textContent = "—";
+    $("procedimiento").hidden = true;
+    $("procedimiento").innerHTML = "";
+}
+
+// FORMATO DE NÚMEROS
+
+function formato(numero) {
+    if (!Number.isFinite(numero)) {
+        return String(numero);
+    }
+
+    if (Object.is(numero, -0) || numero === 0) {
+        return "0";
+    }
+
+    return Number(numero.toPrecision(12)).toString();
+}
+
+// OBTENER Y VALIDAR DATOS
+
+function obtenerDatos() {
+
+    const a1Texto = $("a1").value.trim();
+    const rTexto = $("r").value.trim();
+    const nTexto = $("n").value.trim();
+
+    if (a1Texto === "") {
+        throw new Error("Debes ingresar el primer término (a₁).");
+    }
+
+    if (rTexto === "") {
+        throw new Error("Debes ingresar la razón (r).");
+    }
+
+    if (nTexto === "") {
+        throw new Error("Debes ingresar la cantidad de términos (n).");
+    }
+
+    const a1 = Number(a1Texto);
+    const r = Number(rTexto);
+
+    if (!Number.isFinite(a1)) {
+        throw new Error("El primer término (a₁) debe ser un número válido.");
+    }
+
+    if (!Number.isFinite(r)) {
+        throw new Error("La razón (r) debe ser un número válido.");
+    }
+
+    // n acepta escritura libre, pero no acepta letras ni negativos.
+
+    if (!/^[0-9]+$/.test(nTexto)) {
+        throw new Error(
+            "La cantidad de términos (n) no es válida. No se permiten números negativos, letras ni decimales. Ingresa un entero positivo."
+        );
+    }
+
+    const n = Number(nTexto);
+
+    if (!Number.isSafeInteger(n) || n < 1) {
+        throw new Error(
+            "La cantidad de términos (n) debe ser un entero positivo mayor o igual a 1. No se permite cero."
+        );
+    }
+
+    return { a1, r, n };
+}
+
+// RESOLVER LA SUMA GEOMÉTRICA
+
+function resolver() {
+
+    const { a1, r, n } = obtenerDatos();
+
+    let suma;
+    let pasos = [];
+
+    // CASO ESPECIAL: r = 1
+
+    if (r === 1) {
+
+        suma = a1 * n;
+
+        pasos = [
+            `Datos: a₁ = ${formato(a1)}, r = 1 y n = ${n}.`,
+            "Como r = 1, aplicamos la fórmula especial Sₙ = a₁ · n.",
+            `Reemplazamos: S${n} = ${formato(a1)} · ${n}.`,
+            `Resultado final: S${n} = ${formato(suma)}.`
+        ];
+
+    } else {
+
+        // CASO GENERAL: r ≠ 1
+
+        const potencia = Math.pow(r, n);
+        const numerador = a1 * (potencia - 1);
+        const denominador = r - 1;
+
+        suma = numerador / denominador;
+
+        pasos = [
+            `Datos: a₁ = ${formato(a1)}, r = ${formato(r)} y n = ${n}.`,
+            "Aplicamos la fórmula: Sₙ = a₁(rⁿ − 1) / (r − 1).",
+            `Calculamos la potencia: (${formato(r)})^${n} = ${formato(potencia)}.`,
+            `Reemplazamos: S${n} = ${formato(a1)}(${formato(potencia)} − 1) / (${formato(r)} − 1).`,
+            `Calculamos el numerador: ${formato(numerador)}.`,
+            `Calculamos el denominador: ${formato(denominador)}.`,
+            `Resultado final: S${n} = ${formato(suma)}.`
+        ];
+    }
+
+    if (!Number.isFinite(suma)) {
+        throw new Error("El resultado es demasiado grande para calcularlo.");
+    }
+
+    return { a1, r, n, suma, pasos };
+}
+
+// CALCULAR RESULTADO
+
+function calcularResultado() {
+
+    const mensaje = $("mensaje");
+
+    try {
+
+        const solucion = resolver();
+
+        ultimaSolucion = solucion;
+
+        $("resultado").textContent = formato(solucion.suma);
+        $("procedimiento").hidden = true;
+
+        mensaje.className = "mensaje ok";
+        mensaje.textContent =
+            "¡Cálculo realizado correctamente! Ahora puedes comprobar tu respuesta.";
+
+        if (solucion.r === 1) {
+            mostrarExito(
+                "Datos válidos. Como r = 1, se aplicó Sₙ = a₁ · n."
+            );
+        } else {
+            mostrarExito("Todos los datos cumplen las reglas de ingreso.");
+        }
+
+    } catch (error) {
+
+        resetearSalida();
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+    }
+}
+
+// COMPROBAR RESPUESTA
+
+function comprobarRespuesta() {
+
+    const mensaje = $("mensaje");
+
+    try {
+
+        const solucion = resolver();
+        ultimaSolucion = solucion;
+
+        const valor = $("respuesta").value.trim();
+
+        if (valor === "") {
+            throw new Error("Primero escribe tu respuesta.");
+        }
+
+        const numero = Number(valor);
+
+        if (!Number.isFinite(numero)) {
+            throw new Error("Ingresa una respuesta numérica válida.");
+        }
+
+        const correcto =
+            Math.abs(numero - solucion.suma) <=
+            1e-9 * Math.max(1, Math.abs(solucion.suma));
+
+        if (correcto) {
+
+            mensaje.className = "mensaje ok";
+            mensaje.textContent =
+                `¡Excelente! Tu respuesta es correcta. El resultado es ${formato(solucion.suma)}.`;
+
+            limpiarNotificacion();
+
+        } else {
+
+            mensaje.className = "mensaje error";
+            mensaje.textContent =
+                "Respuesta incorrecta. Revisa el procedimiento e inténtalo nuevamente.";
+        }
+
+    } catch (error) {
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+    }
+}
+
+// MOSTRAR PROCEDIMIENTO
+
+function renderizarProcedimiento(solucion) {
+
+    const bloque = $("procedimiento");
+    bloque.replaceChildren();
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Solución paso a paso";
+    bloque.appendChild(titulo);
+
+    solucion.pasos.forEach((paso, indice) => {
+
+        const parrafo = document.createElement("p");
+        const fuerte = document.createElement("strong");
+
+        fuerte.textContent = `Paso ${indice + 1}: `;
+        parrafo.appendChild(fuerte);
+        parrafo.appendChild(document.createTextNode(paso));
+
+        bloque.appendChild(parrafo);
+    });
+}
+
+function verProcedimiento() {
+
+    const mensaje = $("mensaje");
+    const bloque = $("procedimiento");
+
+    try {
+
+        const solucion = resolver();
+        ultimaSolucion = solucion;
+
+        $("resultado").textContent = formato(solucion.suma);
+        $("respuesta").value = "";
+
+        const estabaVisible = !bloque.hidden;
+
+        renderizarProcedimiento(solucion);
+
+        bloque.hidden = estabaVisible;
+
+        mensaje.className = "mensaje ok";
+
+        if (!estabaVisible) {
+            mensaje.textContent = "Procedimiento generado correctamente.";
+            mostrarExito("Procedimiento generado correctamente.");
+        } else {
+            mensaje.textContent = "Procedimiento ocultado.";
+            limpiarNotificacion();
+        }
+
+    } catch (error) {
+
+        resetearSalida();
+
+        mensaje.className = "mensaje error";
+        mensaje.textContent = error.message;
+
+        mostrarError(error.message);
+    }
+}
+
+// VALIDACIÓN AUTOMÁTICA AL ESCRIBIR
+
+function validarEnVivo() {
+
+    resetearSalida();
+
+    $("mensaje").textContent = "";
+    limpiarNotificacion();
+
+    const a1Texto = $("a1").value.trim();
+    const rTexto = $("r").value.trim();
+    const nTexto = $("n").value.trim();
+
+    if (a1Texto !== "" && !Number.isFinite(Number(a1Texto))) {
+        mostrarError("El primer término (a₁) debe ser un número válido.");
+        return;
+    }
+
+    if (rTexto !== "" && !Number.isFinite(Number(rTexto))) {
+        mostrarError("La razón (r) debe ser un número válido.");
+        return;
+    }
+
+    if (nTexto !== "") {
+
+        // Detecta letras, signos negativos y decimales.
+
+        if (!/^[0-9]+$/.test(nTexto)) {
+            mostrarError(
+                "Error en n: no se permiten números negativos, letras ni decimales. Ingresa un entero positivo."
+            );
+            return;
+        }
+
+        const n = Number(nTexto);
+
+        if (!Number.isSafeInteger(n) || n < 1) {
+            mostrarError(
+                "Error en n: debes ingresar un entero positivo mayor o igual a 1."
+            );
+        }
+    }
+}
+
+// EVENTOS
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    $("calcular").addEventListener("click", calcularResultado);
+
+    $("comprobar").addEventListener("click", comprobarRespuesta);
+
+    $("ver").addEventListener("click", verProcedimiento);
+
+    ["a1", "r", "n"].forEach(id => {
+        $(id).addEventListener("input", validarEnVivo);
+    });
+
+    $("respuesta").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            comprobarRespuesta();
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>
